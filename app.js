@@ -130,12 +130,18 @@
     grid.style.height = Math.ceil(Math.max(0, ...heights)) + 'px';
   }
 
+  let masonryRAF = 0;
+  function scheduleMasonry(grid) {
+    if (!grid) return;
+    cancelAnimationFrame(masonryRAF);
+    masonryRAF = requestAnimationFrame(() => layoutMasonry(grid));
+  }
   function observeMasonry(grid) {
     if (!grid || !window.ResizeObserver) return;
     if (masonryRO) masonryRO.disconnect();
     masonryRO = new ResizeObserver(() => {
       if (grid.clientWidth && Math.abs(grid.clientWidth - (grid._lastW || 0)) > 1) {
-        layoutMasonry(grid);
+        scheduleMasonry(grid);
       }
     });
     masonryRO.observe(grid);
@@ -189,11 +195,9 @@
           </div>
 
           <div class="tl-cards">
-            ${boards.map(b => {
-              const cov = b.cover_2k || b.images[b.cover || 0] || b.images[0];
-              return `
+            ${boards.map(b => `
                 <a class="tl-card" href="#${b.section}/${b.id}">
-                  <img src="${cov.src}" alt="${esc(b.title_zh)}" decoding="async">
+                  <img src="previews/thumbs/${b.id}.webp" width="46" height="46" alt="${esc(b.title_zh)}" decoding="async">
                   <div class="tl-card-text">
                     <strong>${esc(b.title_zh)}</strong>
                     <small>${esc(b.title_en)}</small>
@@ -202,8 +206,7 @@
                     ${(b.palette || []).slice(0, 5).map(c => `<i style="background:#${c}"></i>`).join('')}
                   </span>
                 </a>
-              `;
-            }).join('')}
+              `).join('')}
           </div>
         </section>
       `;
@@ -286,19 +289,20 @@
       <div class="gallery ${state.viewMode}" id="boards" data-count="${filtered.length}">
         ${filtered.map((b, i) => {
           const cov = b.cover_2k || b.images[b.cover || 0] || b.images[0];
-          const previews = [b.images[1], b.images[5], b.images[9]].filter(Boolean);
           const ratio = ratios[i % ratios.length];
+          const isList = state.viewMode === 'list';
+          const previews = isList ? [b.images[1], b.images[5], b.images[9]].filter(Boolean) : [];
           return `
             <a class="tile" href="#${b.section}/${b.id}" style="--aspect:${ratio.toFixed(3)};--paper:#${b.palette[1]}">
               <div class="cover">
-                <img class="art" src="${cov.src}" width="${cov.w}" height="${cov.h}" style="object-position:${COVER_POS[b.id] || '50% 50%'}" alt="${esc(b.title_zh)}" loading="eager" decoding="async">
+                <img class="art" src="${isList ? `previews/thumbs/${b.id}.webp` : cov.src}" width="${cov.w}" height="${cov.h}" style="object-position:${COVER_POS[b.id] || '50% 50%'}" alt="${esc(b.title_zh)}" loading="${i < 4 ? 'eager' : 'lazy'}" fetchpriority="${i < 4 ? 'high' : 'auto'}" decoding="async">
                 <span class="badge">${b.images.length} images ${ic.right}</span>
               </div>
               <div class="caption">
                 <div><h2 class="font-${b.id}">${b.title_zh}</h2>${paletteBar(b.palette)}</div>
                 <span class="range">${b.tones[0]}${ic.right}${b.tones[2]}</span>
               </div>
-              <span class="line-previews">${previews.map(p => `<img src="${p.src}" alt="" loading="lazy">`).join('')}</span>
+              ${isList ? `<span class="line-previews">${previews.map(p => `<img src="${p.src}" alt="" loading="lazy" decoding="async">`).join('')}</span>` : ''}
               <span class="line-go">${b.images.length} images ${ic.right}</span>
             </a>
           `;
@@ -323,9 +327,8 @@
     if (state.viewMode === 'grid') {
       layoutMasonry(g);
       observeMasonry(g);
-      requestAnimationFrame(() => layoutMasonry(g));
-      document.fonts?.ready.then(() => layoutMasonry(g));
-      $$('img', g).forEach(im => im.addEventListener('load', () => layoutMasonry(g), { once: true }));
+      scheduleMasonry(g);
+      document.fonts?.ready.then(() => scheduleMasonry(g));
     }
   }
 
@@ -339,7 +342,7 @@
       <figure class="frame" style="--ratio:${(p.w / p.h).toFixed(4)};--paper:#${b.palette[1]}">
         <div class="media">
           <a target="_blank" rel="noopener noreferrer" href="${esc(p.page)}" title="${esc(p.alt)} · 前往 ${esc(p.host)}">
-            <img class="art" src="${p.src}" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" loading="lazy">
+            <img class="art" src="${p.src}" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
             <span class="source">${esc(p.host)} ${ic.out}</span>
           </a>
           ${origPost}
@@ -594,7 +597,7 @@
               <article class="specimen">
                 <div class="specimen-img">
                   <button type="button" class="specimen-zoom" data-zoom-m2="${m.id}" aria-label="放大查看 ${esc(m.name_zh)}">
-                    <img src="${m.img}" alt="${esc(m.name_zh)}" loading="lazy">
+                    <img src="${m.img}" alt="${esc(m.name_zh)}" loading="lazy" decoding="async">
                   </button>
                   <span class="specimen-code">${esc(m.id)}</span>
                   <button type="button" class="specimen-add" data-sample-id="${sid}" data-add-m2="${m.id}" aria-pressed="${on}" title="加入样板托盘">${on ? ic.check : ic.plus}</button>
@@ -617,7 +620,7 @@
             <article class="finish-card">
               <div class="finish-media">
                 <button type="button" class="finish-zoom" data-zoom-f="${f.id}" aria-label="放大查看 ${esc(f.name_zh)}">
-                  <img src="${f.img}" alt="${esc(f.name_zh)}" loading="lazy">
+                  <img src="${f.img}" alt="${esc(f.name_zh)}" loading="lazy" decoding="async">
                 </button>
                 <span class="finish-pill">${esc(f.id)} · ${esc(f.tag)}</span>
                 ${f.page ? `<a class="finish-src" href="${esc(f.page)}" target="_blank" rel="noopener noreferrer" title="前往 ${esc(f.host)}">${esc(f.host)} ${ic.out}</a>` : ''}
@@ -651,7 +654,7 @@
               <article class="hw-card">
                 <div class="hw-stage">
                   <button type="button" class="hw-zoom" data-zoom-hw="${h.id}" aria-label="放大查看 ${esc(h.name_zh)}">
-                    <img src="${h.file}" alt="${esc(h.name_zh)}" loading="lazy">
+                    <img src="${h.file}" alt="${esc(h.name_zh)}" loading="lazy" decoding="async">
                   </button>
                   <span class="hw-code">${codeNum} · ${esc(h.group || '')}</span>
                   <button type="button" class="specimen-add" data-sample-id="${sid}" data-add-hw="${h.id}" aria-pressed="${on}" title="加入样板托盘">${on ? ic.check : ic.plus}</button>
@@ -729,10 +732,7 @@
         !t || `${b.section} ${b.title_zh} ${b.title_en} ${b.tones.join(' ')} ${(b.heritage_tags || []).join(' ')} ${b.signal} ${b.note}`.toLowerCase().includes(t)
       );
       out.innerHTML = hits.length
-        ? hits.map(b => {
-          const cov = b.cover_2k || b.images[b.cover || 0] || b.images[0];
-          return `<a class="hit" href="#${b.section}/${b.id}"><img src="${cov.src}" alt=""><div>${b.title_zh}<small>${b.section} · ${b.title_en}</small></div>${paletteBar(b.palette)}${ic.right}</a>`;
-        }).join('')
+        ? hits.map(b => `<a class="hit" href="#${b.section}/${b.id}"><img src="previews/thumbs/${b.id}.webp" width="52" height="56" alt="" decoding="async"><div>${b.title_zh}<small>${b.section} · ${b.title_en}</small></div>${paletteBar(b.palette)}${ic.right}</a>`).join('')
         : '<p class="no-match">未找到匹配趋势。</p>';
       $$('a.hit', out).forEach(a => a.addEventListener('click', () => dlg.close()));
     };
@@ -773,7 +773,7 @@
     CMFStudio.init();
     router();
     window.addEventListener('hashchange', router);
-    window.addEventListener('resize', () => { layoutMasonry($('#boards')); layoutMasonry($('#pinned')); });
+    window.addEventListener('resize', () => { scheduleMasonry($('#boards')); scheduleMasonry($('#pinned')); }, { passive: true });
     document.addEventListener('click', () => { const m = $('#tone-menu'); if (m) m.hidden = true; });
     $('#open-search').addEventListener('click', openSearch);
     $('#open-about').addEventListener('click', openAbout);

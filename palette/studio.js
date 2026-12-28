@@ -39,7 +39,48 @@ const CMFStudio = (() => {
     '4:3':  { id: '4:3',  label: '4:3',  note: '评审规格', w: 1600, h: 1200 }
   };
 
-  let tray = loadJSON(TRAY_KEY, []);
+  const IS_FILE = location.protocol === 'file:';
+  let offlineBundlePromise = null;
+  const imgCache = new Map();
+
+  function upgradePath(src) {
+    if (!src) return '';
+    return String(src)
+      .replace(/^(assets\/m2\/.+)\.jpg$/i, '$1.webp')
+      .replace(/^(assets\/(?:hardware|speedforms)\/.+)\.png$/i, '$1.webp');
+  }
+
+  function ensureOfflineBundle() {
+    if (!IS_FILE || window.CMF_MEDIA_BUNDLE) return Promise.resolve();
+    if (offlineBundlePromise) return offlineBundlePromise;
+    offlineBundlePromise = new Promise(resolve => {
+      const sc = document.createElement('script');
+      sc.src = 'data/media_bundle.js?v=20';
+      sc.onload = () => resolve();
+      sc.onerror = () => resolve();
+      document.head.appendChild(sc);
+    });
+    return offlineBundlePromise;
+  }
+
+  async function loadImage(rawSrc) {
+    const src = upgradePath(rawSrc);
+    if (!src) return null;
+    if (IS_FILE) await ensureOfflineBundle();
+    const resolved = (IS_FILE && window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[src]) || src;
+    if (imgCache.has(resolved)) return imgCache.get(resolved);
+    const p = new Promise(resolve => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = resolved;
+    });
+    imgCache.set(resolved, p);
+    return p;
+  }
+
+  let tray = loadJSON(TRAY_KEY, []).map(it => it && it.src ? { ...it, src: upgradePath(it.src) } : it);
   let prefs = Object.assign({ ratio: '16:9', substrate: 'white', customTitle: '' }, loadJSON(PREF_KEY, {}));
   let currentBoard = null;
   let dockEl = null;
@@ -128,7 +169,7 @@ const CMFStudio = (() => {
         id: `ext:${b.id}`,
         kind: 'speedform',
         boardId: b.id,
-        src: `assets/speedforms/sf_${b.id}.png`,
+        src: `assets/speedforms/sf_${b.id}.webp`,
         palette: b.palette,
         label: `${b.title_zh} · 外饰色板`
       },
@@ -163,7 +204,7 @@ const CMFStudio = (() => {
     if (!host || !board) return;
     currentBoard = board;
     const def = getBoardDefaults(board);
-    const sfSrc = (window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[def.speedform.src]) || def.speedform.src;
+    const sfSrc = def.speedform.src;
     const palWeights = [28, 23, 19, 16, 14];
     const palRoles = ['70% 主基调', '过渡色', '结构灰', '深阶影', '10% 点睛'];
 
@@ -187,7 +228,7 @@ const CMFStudio = (() => {
               <button type="button" class="st-add-btn" data-sample-id="${def.speedform.id}" data-pick-sf aria-pressed="${hasItem(def.speedform.id)}" title="加入样板托盘">${hasItem(def.speedform.id) ? ic.check : ic.plus}</button>
             </div>
             <div class="st-sf-stage">
-              <img src="${sfSrc}" alt="${esc(board.title_zh)} 外饰漆面蛙板" loading="lazy">
+              <img src="${sfSrc}" alt="${esc(board.title_zh)} 外饰漆面蛙板" loading="lazy" decoding="async">
             </div>
             <div class="st-card-foot">
               <div>
@@ -226,11 +267,11 @@ const CMFStudio = (() => {
           ${def.materials.map(item => {
             const m = findMat(item.code);
             const on = hasItem(item.id);
-            const imgSrc = (window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[m.img]) || m.img;
+            const imgSrc = m.img;
             return `
               <article class="st-card st-card-mat">
                 <div class="st-mat-media">
-                  <img src="${imgSrc}" alt="${esc(m.name_zh)}" loading="lazy">
+                  <img src="${imgSrc}" alt="${esc(m.name_zh)}" loading="lazy" decoding="async">
                   <span class="st-code-pill">${esc(m.id)}</span>
                   <button type="button" class="st-add-btn" data-sample-id="${item.id}" data-pick-m2="${m.id}" aria-pressed="${on}" title="加入样板托盘">${on ? ic.check : ic.plus}</button>
                 </div>
@@ -245,11 +286,11 @@ const CMFStudio = (() => {
           ${def.hardware.map(item => {
             const h = findHw(item.code);
             const on = hasItem(item.id);
-            const hwSrc = (window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[h.file]) || h.file;
+            const hwSrc = h.file;
             return `
               <article class="st-card st-card-hw">
                 <div class="st-hw-media">
-                  <img src="${hwSrc}" alt="${esc(h.name_zh)}" loading="lazy">
+                  <img src="${hwSrc}" alt="${esc(h.name_zh)}" loading="lazy" decoding="async">
                   <span class="st-code-pill st-pill-light">${esc(h.group || '15% 触点')}</span>
                   <button type="button" class="st-add-btn" data-sample-id="${item.id}" data-pick-hw="${h.id}" aria-pressed="${on}" title="加入样板托盘">${on ? ic.check : ic.plus}</button>
                 </div>
@@ -362,8 +403,8 @@ const CMFStudio = (() => {
       if (item.kind === 'palette' && item.palette) {
         btn.innerHTML = `<span class="st-thumb-pal">${item.palette.slice(0, 5).map(c => `<i style="background:#${c}"></i>`).join('')}</span>${ic.x}`;
       } else {
-        const src = (window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[item.src]) || item.src;
-        btn.innerHTML = `<img src="${src}" alt="">${ic.x}`;
+        const src = upgradePath(item.src);
+        btn.innerHTML = `<img src="${src}" alt="" decoding="async">${ic.x}`;
       }
       btn.addEventListener('click', () => toggleItem(item));
       strip.appendChild(btn);
@@ -383,7 +424,7 @@ const CMFStudio = (() => {
     const extBoard = traySf ? findBoard(traySf.boardId) : (trayPal ? findBoard(trayPal.boardId) : board);
     const exterior = {
       board: extBoard,
-      src: `assets/speedforms/sf_${extBoard.id}.png`,
+      src: `assets/speedforms/sf_${extBoard.id}.webp`,
       palette: (trayPal && trayPal.palette) || extBoard.palette || board.palette,
       title_zh: extBoard.title_zh,
       title_en: extBoard.title_en,
@@ -499,11 +540,11 @@ const CMFStudio = (() => {
     const spec = resolveSpecData();
     const W = ratio.w, H = ratio.h;
 
-    // Preload all needed physical images
+    // Preload all needed physical images (lazy-loads media_bundle only on local file://)
     const [sfImg, matImgs, hwImgs] = await Promise.all([
-      CMFObjects.loadImage(spec.exterior.src),
-      Promise.all(spec.materials.map(m => CMFObjects.loadImage(m.img))),
-      Promise.all(spec.hardware.map(h => CMFObjects.loadImage(h.file)))
+      loadImage(spec.exterior.src),
+      Promise.all(spec.materials.map(m => loadImage(m.img))),
+      Promise.all(spec.hardware.map(h => loadImage(h.file)))
     ]);
 
     canvas.width = Math.round(W * scale);
@@ -1075,10 +1116,10 @@ const CMFStudio = (() => {
         ${matPool.map(it => {
           const picked = hasItem(it.id);
           const active = activeMatIds.has(it.code);
-          const thumbSrc = (window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[it.src]) || it.src;
+          const thumbSrc = upgradePath(it.src);
           return `
             <button type="button" class="st-item-chip ${active ? 'is-active' : ''}" data-side-m2="${it.code}" aria-pressed="${picked}">
-              <img src="${thumbSrc}" alt="">
+              <img src="${thumbSrc}" alt="" loading="lazy" decoding="async">
               <span><b>${esc(it.code)}</b> ${esc(it.label)}</span>
               <i>${picked ? ic.check : ic.plus}</i>
             </button>
@@ -1091,10 +1132,10 @@ const CMFStudio = (() => {
         ${hwPool.map(it => {
           const picked = hasItem(it.id);
           const active = activeHwIds.has(it.code);
-          const thumbSrc = (window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[it.src]) || it.src;
+          const thumbSrc = upgradePath(it.src);
           return `
             <button type="button" class="st-item-chip ${active ? 'is-active' : ''}" data-side-hw="${it.code}" aria-pressed="${picked}">
-              <img class="is-contain" src="${thumbSrc}" alt="">
+              <img class="is-contain" src="${thumbSrc}" alt="" loading="lazy" decoding="async">
               <span>${esc(it.label)}</span>
               <i>${picked ? ic.check : ic.plus}</i>
             </button>
@@ -1109,10 +1150,10 @@ const CMFStudio = (() => {
           <div class="st-mini-grid">
             ${allHws.map(h => {
               const picked = hasItem(`hw:${h.id}`);
-              const thumbSrc = (window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[h.file]) || h.file;
+              const thumbSrc = h.file;
               return `
                 <button type="button" class="st-mini-tile" data-side-hw="${h.id}" aria-pressed="${picked}" title="${esc(h.name_zh)} · ${esc(h.spec || '')}">
-                  <img class="is-contain" src="${thumbSrc}" alt="">
+                  <img class="is-contain" src="${thumbSrc}" alt="" loading="lazy" decoding="async">
                   <span>${esc(h.name_zh)}</span>
                 </button>
               `;
@@ -1122,10 +1163,10 @@ const CMFStudio = (() => {
           <div class="st-mini-grid">
             ${allMats.map(m => {
               const picked = hasItem(`atlas:m2:${m.id}`);
-              const thumbSrc = (window.CMF_MEDIA_BUNDLE && window.CMF_MEDIA_BUNDLE[m.img]) || m.img;
+              const thumbSrc = m.img;
               return `
                 <button type="button" class="st-mini-tile" data-side-m2="${m.id}" aria-pressed="${picked}" title="${esc(m.id)} · ${esc(m.name_zh)}">
-                  <img src="${thumbSrc}" alt="">
+                  <img src="${thumbSrc}" alt="" loading="lazy" decoding="async">
                   <span>${esc(m.id)}</span>
                 </button>
               `;
