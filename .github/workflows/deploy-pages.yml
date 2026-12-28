@@ -1,0 +1,62 @@
+name: Deploy CMF Mood Index to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync site bundle into main (one-time if bundle release exists)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view deploy-v37-bundle >/dev/null 2>&1; then
+            mkdir -p /tmp/site_unpack
+            gh release download deploy-v37-bundle -p 'cmf_site_v37.tar.gz' -D /tmp/site_unpack
+            tar -xzf /tmp/site_unpack/cmf_site_v37.tar.gz -C .
+            rm -rf /tmp/site_unpack
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "feat: publish CMF Mood Index V3.7 static site [skip ci]"
+              git push origin HEAD:main
+            fi
+            gh release delete deploy-v37-bundle --yes --cleanup-tag || true
+          fi
+
+      - name: Prepare Pages artifact directory
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
