@@ -757,7 +757,7 @@
     const h = (location.hash || '#2027').replace(/^#/, '');
     const top = h.split('/')[0] || '2027';
     $$('header nav a, .saved-link').forEach(a => a.removeAttribute('aria-current'));
-    $(`header a[href="#${top}"]`)?.setAttribute('aria-current', 'page');
+    $(`header nav a[href="#${top}"], header .saved-link[href="#${top}"]`)?.setAttribute('aria-current', 'page');
 
     if (h === 'timeline') renderTimeline();
     else if (h === 'atlas') renderAtlas();
