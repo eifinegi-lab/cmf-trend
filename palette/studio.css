@@ -1,0 +1,168 @@
+/* CMF Mood Index V3 · Physical Swatch Tray & Spec Card Exporter CSS */
+.st-kit [hidden],.st-modal [hidden],.st-dock[hidden]{display:none!important}
+
+/* 1. Embedded Minimalist White-Ground Recommended Swatches (mountKit) */
+.st-kit{border-top:1px solid var(--rule);margin:36px 0 44px;padding:38px 0 8px}
+.st-kit-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px;flex-wrap:wrap}
+.st-kit-head h2{font-size:clamp(22px,1.8vw,30px);font-weight:400;letter-spacing:-.025em;line-height:1.15}
+.st-kit-sub{margin-top:6px;font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:.05em}
+.st-kit-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.st-btn{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 16px;border-radius:999px;border:1px solid #deded8;background:#fff;color:var(--ink);font-size:13.5px;font-weight:400;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.st-btn:hover:not(:disabled){background:#f4f3ef;border-color:#c9c8c0}
+.st-btn:disabled{opacity:.38;cursor:default}
+.st-btn-dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st-btn-dark:hover:not(:disabled){background:#343430;border-color:#343430}
+.st-btn-ghost{border-color:transparent;background:transparent;color:var(--muted);padding:0 10px}
+.st-btn-ghost:hover:not(:disabled){background:#f3f3ef;color:var(--ink);border-color:transparent}
+
+.st-top-row{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-bottom:18px}
+.st-bottom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+
+.st-card{background:#fff;border:1px solid var(--rule);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s}
+.st-card:hover{border-color:#cfcec7}
+.st-card-label{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 0;font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.05em}
+.st-card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 16px 16px;border-top:1px solid #f0efea;margin-top:auto}
+.st-card-foot strong{display:block;font-size:14.5px;font-weight:500;color:var(--ink)}
+.st-card-foot small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.st-mono-chip{font-family:var(--mono);font-size:11px;color:#5c5c56;background:#f5f4f0;border:1px solid #e7e6e0;padding:3px 9px;border-radius:999px;white-space:nowrap}
+
+.st-add-btn{width:29px;height:29px;border-radius:50%;border:1px solid #e2e1db;background:rgba(255,255,255,.95);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex:none;transition:all .15s}
+.st-add-btn:hover{border-color:var(--ink);background:#fff}
+.st-add-btn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* Exterior Speedform Card */
+.st-sf-stage{padding:14px 26px 18px;display:flex;align-items:center;justify-content:center;min-height:198px;background:linear-gradient(180deg,#faf9f6 0%,#f5f4f0 100%);margin:12px 16px 0;border-radius:7px}
+.st-sf-stage img{max-width:100%;max-height:166px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(18,18,16,.14));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.st-card-sf:hover .st-sf-stage img{transform:scale(1.03)}
+
+/* 5-Step Palette Card */
+.st-pal-bars{display:flex;gap:8px;padding:14px 16px 18px;flex:1;min-height:198px;align-items:stretch}
+.st-pal-col{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;text-align:left;cursor:pointer}
+.st-pal-chip{flex:1;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);transition:transform .16s}
+.st-pal-col:hover .st-pal-chip{transform:translateY(-2px)}
+.st-pal-hex{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink);letter-spacing:.01em}
+.st-pal-role{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Material & Hardware Specimen Cards */
+.st-mat-media,.st-hw-media{position:relative;aspect-ratio:4/3;overflow:hidden;background:#f6f5f1}
+.st-mat-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.st-card-mat:hover .st-mat-media img{transform:scale(1.04)}
+.st-hw-media{display:flex;align-items:center;justify-content:center;padding:16px}
+.st-hw-media img{max-width:78%;max-height:78%;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(18,18,16,.13));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.st-card-hw:hover .st-hw-media img{transform:scale(1.05)}
+.st-mat-media .st-add-btn,.st-hw-media .st-add-btn{position:absolute;top:10px;right:10px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.09)}
+.st-code-pill{position:absolute;left:10px;top:10px;z-index:2;font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);border:1px solid rgba(0,0,0,.06)}
+.st-pill-light{color:#575751}
+.st-mat-meta{padding:12px 14px 14px;border-top:1px solid #f0efea}
+.st-mat-meta h3{font-size:13.5px;font-weight:500;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-mat-meta small{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 2. Floating Draggable Swatch Tray Dock */
+.st-dock{position:fixed;z-index:12;bottom:max(22px,env(safe-area-inset-bottom));right:var(--gutter);padding:7px 12px;max-width:calc(100% - 28px);border-radius:18px;background:rgba(255,255,255,.88);border:1px solid rgba(226,225,220,.95);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);box-shadow:0 10px 34px rgba(18,18,15,.14),0 1px 3px rgba(18,18,15,.08);font-size:13.5px}
+.st-dock-head{display:flex;align-items:center;gap:8px}
+.st-grip{display:grid;place-items:center;cursor:grab;touch-action:none;color:#9b9b95;min-width:18px;margin-left:-3px;user-select:none}
+.st-grip:active{cursor:grabbing}
+.st-dock-title{display:inline-flex;align-items:center;gap:7px;min-height:32px;font-weight:500;padding:0 4px}
+.st-dock-title small{border-radius:999px;color:#fff;background:var(--ink);min-width:21px;padding:2px 7px;line-height:1.3;font-size:11px;font-family:var(--mono)}
+.st-dock-jump{font-size:12.5px;color:#52524c;margin-left:8px;padding-left:12px;position:relative;gap:5px;min-height:32px}
+.st-dock-jump:before{content:'';position:absolute;left:0;height:14px;width:1px;background:#dcdbd5}
+.st-dock-jump:hover{color:var(--ink)}
+.st-dock-strip{overflow-x:auto;display:flex;gap:6px;padding:6px 0 2px;max-width:340px}
+.st-thumb{position:relative;display:grid;place-items:center;width:38px;height:38px;background:#f4f3ef;overflow:hidden;border-radius:6px;flex:none;border:1px solid rgba(0,0,0,.06)}
+.st-thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.st-thumb-hardware img,.st-thumb-speedform img{width:86%;height:86%;object-fit:contain}
+.st-thumb-pal{position:absolute;inset:0;display:flex;width:100%;height:100%}
+.st-thumb-pal i{flex:1;height:100%;display:block}
+.st-thumb>svg{opacity:0;position:absolute;background:rgba(255,255,255,.94);box-shadow:0 1px 5px rgba(0,0,0,.15);border-radius:999px;padding:2px;width:18px;height:18px;transition:opacity .12s}
+.st-thumb:hover>svg{opacity:1}
+body:has(.st-dock:not([hidden])):after{content:'';display:block;height:104px}
+
+/* 3. Swatch Tray & Spec Card Modal */
+.st-modal{width:min(1440px,95vw);height:min(900px,92svh);max-width:95vw;max-height:92svh;padding:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--rule);box-shadow:0 24px 64px rgba(15,15,12,.18);overscroll-behavior:contain}
+.st-modal[open]{display:flex;flex-direction:column}
+.st-modal::backdrop{background:rgba(18,18,16,.44);backdrop-filter:blur(10px)}
+.st-modal-bar{height:58px;border-bottom:1px solid var(--rule);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;background:#fff}
+.st-modal-bar-l,.st-modal-bar-r{display:flex;align-items:center;gap:10px}
+.st-modal-bar h2{font-size:15.5px;font-weight:500;letter-spacing:-.015em}
+.st-board-chip{font-size:12px;color:#5e5e58;background:#f4f3ef;border:1px solid #e6e5df;padding:3px 10px;border-radius:999px;font-family:var(--mono)}
+.st-icon-close{width:34px;height:34px;border-radius:8px;color:var(--ink)}
+.st-icon-close:hover{background:#f3f3ef}
+
+.st-modal-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 344px}
+.st-stage{padding:24px 28px 16px;background:#ecebe7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;min-width:0;container-type:size}
+.st-canvas-wrap{width:min(100%,calc((100cqh - 38px) * 16 / 9));aspect-ratio:16/9;position:relative;border-radius:4px;overflow:hidden;box-shadow:0 18px 48px rgba(15,15,12,.13),0 2px 6px rgba(15,15,12,.06);background:#fff}
+.st-stage.is-43 .st-canvas-wrap{width:min(100%,calc((100cqh - 38px) * 4 / 3));aspect-ratio:4/3}
+.st-canvas-wrap canvas{width:100%;height:100%;display:block}
+.st-stage-meta{font-size:11.5px;color:#73736d;font-family:var(--mono);letter-spacing:.03em}
+
+/* Right Control Inspector */
+.st-side{display:flex;flex-direction:column;border-left:1px solid var(--rule);background:#fff;min-height:0}
+.st-side-scroll{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:20px;overscroll-behavior:contain}
+.st-ctrl-group{display:flex;flex-direction:column;gap:10px}
+.st-ctrl-group+.st-ctrl-group{border-top:1px solid #f0efea;padding-top:18px}
+.st-ctrl-head{display:flex;align-items:center;gap:8px}
+.st-ctrl-head span{font:600 11px/1 var(--mono);color:#989890;letter-spacing:.04em}
+.st-ctrl-head h3{font-size:13.5px;font-weight:500;color:var(--ink)}
+
+.st-input,.st-select{width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #deded8;background:#fafaf8;font-size:13px;color:var(--ink);outline:none;transition:border-color .15s,background .15s}
+.st-input:focus,.st-select:focus{border-color:var(--ink);background:#fff}
+.st-input::placeholder{color:#9a9a93;font-size:12.5px}
+.st-hint{font-size:11.5px;color:#8a8a84;line-height:1.45}
+
+.st-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f4f3ef;padding:3px;border-radius:9px}
+.st-seg button{height:32px;border-radius:7px;font-size:12.5px;color:#62625c;transition:all .14s}
+.st-seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,.09)}
+
+.st-substrates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st-sub-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 6px;border-radius:8px;border:1px solid #e4e3dd;background:#fff;font-size:12px;color:#555550;transition:all .14s}
+.st-sub-btn i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.14);display:block}
+.st-sub-btn:hover{border-color:#b8b7af}
+.st-sub-btn[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:500;background:#faf9f6}
+
+.st-tray-status{font-size:12px;color:#73736d;line-height:1.45}
+.st-sub-label{margin-top:8px;font-size:11px;font-family:var(--mono);color:#8a8a83;letter-spacing:.04em}
+.st-chip-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.st-item-chip{width:100%;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:8px;border:1px solid #e7e6e0;background:#fff;text-align:left;font-size:12.5px;color:#4a4a45;transition:all .14s}
+.st-item-chip:hover{border-color:#c6c5bd}
+.st-item-chip.is-active{background:#faf9f6;border-color:#d2d1c9;color:var(--ink)}
+.st-item-chip[aria-pressed=true]{border-color:var(--ink);background:#f6f5f1;color:var(--ink)}
+.st-item-chip img{width:30px;height:30px;border-radius:5px;object-fit:cover;background:#f3f2ee;flex:none}
+.st-item-chip img.is-contain{object-fit:contain;padding:2px}
+.st-item-chip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-item-chip b{font-family:var(--mono);font-weight:600;font-size:11.5px;margin-right:4px}
+.st-item-chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#f1f0eb;color:#555550;flex:none}
+.st-item-chip[aria-pressed=true] i{background:var(--ink);color:#fff}
+
+.st-catalog-drawer{margin-top:12px;border-top:1px solid #efeee9;padding-top:10px}
+.st-catalog-drawer summary{cursor:pointer;font-size:12px;font-weight:500;color:var(--ink);list-style:none;display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.st-catalog-drawer summary::-webkit-details-marker{display:none}
+.st-catalog-drawer summary:after{content:'+';font-family:var(--mono);font-size:14px;color:var(--muted)}
+.st-catalog-drawer[open] summary:after{content:'−'}
+.st-drawer-body{padding-top:6px;display:flex;flex-direction:column;gap:8px}
+.st-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.st-mini-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:7px;border:1px solid #e7e6e0;background:#fff;transition:all .14s;min-width:0}
+.st-mini-tile:hover{border-color:#b8b7af}
+.st-mini-tile[aria-pressed=true]{border-color:var(--ink);background:#f4f3ef}
+.st-mini-tile img{width:46px;height:40px;border-radius:4px;object-fit:cover;background:#f6f5f1}
+.st-mini-tile img.is-contain{object-fit:contain;padding:2px}
+.st-mini-tile span{width:100%;font-size:10px;color:#55554f;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-mini-tile[aria-pressed=true] span{color:var(--ink);font-weight:500}
+
+.st-side-foot{padding:16px 20px;border-top:1px solid var(--rule);background:#fafaf8;flex:none}
+.st-export-btn{width:100%;height:42px;border-radius:9px;font-size:13.5px;font-weight:500}
+
+@media(max-width:1180px){
+  .st-bottom-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:960px){
+  .st-top-row{grid-template-columns:1fr}
+  .st-modal{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+  .st-modal-body{display:flex;flex-direction:column;overflow:auto}
+  .st-stage{container-type:normal;flex:none;padding:14px}
+  .st-canvas-wrap,.st-stage.is-43 .st-canvas-wrap{width:100%;max-height:46svh}
+  .st-side{border-left:0;border-top:1px solid var(--rule)}
+}
+@media(max-width:760px){
+  .st-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -1,0 +1,24 @@
+# Local OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+.env
+.env.*
+
+# Local QA captures, exports, scripts, full un-subsetted font backup, deprecated poster/car assets
+_qa_*/
+_qa_*
+qa_*/
+exports/
+scripts/
+_fonts_full/
+_stage_b_pool/
+_mag_pool/
+_cma_cache/
+assets/auto/
+assets/cars/
+palette/hands.png
+palette/gestures.webp
+palette/collage.js
+palette/grid_system.js
+palette/material.js
